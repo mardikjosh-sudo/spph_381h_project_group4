@@ -328,7 +328,7 @@ PHAC reported a Canada crude rate of 7.8 deaths per 100,000 people in 2016 and 1
 The observed absolute increase was `r sprintf("%.1f", 16.2 - 7.8)` deaths per 100,000, or `r sprintf("%.1f", (16.2 / 7.8 - 1) * 100)` percent.
 This is a descriptive endpoint comparison: the two values do not show whether the rate increased every year or explain why it changed.
 The 2025 Canada value is also shown with a reporting-change caution.
-@tbl-regional-summary summarizes male-to-female ratios only when both rates are available and the female rate is above zero.
+@fig-sex-ratios summarizes male-to-female ratios only when both rates are available and the female rate is above zero.
 A missing ratio does not mean the rates were equal.
 
 ```{r}
