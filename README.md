@@ -1,82 +1,47 @@
-# SPPH 381H — Group Project Template
+# Opioid Toxicity Death Rates Across Canada
 
-This is the starting point for your **team project** in **SPPH 381H: Health Data
-Science (AI and Knowledge Translation)**. One group member creates a repository
-from this template, adds teammates, and the group does all project work here.
+**Audience:** provincial and regional public-health decision makers
 
-This is **separate** from your personal workspace (where the weekly assignments
-live) and from the course book (read-only reference). This repository is your
-group's project.
+**Question:** How did reported annual crude opioid-death rates vary across Canadian provinces and territories from 2016–2025, and where did male and female sex-specific rates permit a ratio?
 
-## Getting started (Milestone 0)
+This project uses a fixed, public PHAC surveillance CSV snapshot. The report and knowledge-translation materials describe aggregate patterns only; they do not support causal, policy-effectiveness, or jurisdiction-ranking claims.
 
-1. **One member:** click **Use this template → Create a new repository** on
-   GitHub. Name it for your group. Keep it **private** for now.
-2. **Add your teammates** as collaborators (Settings → Collaborators) and add
-   the teaching team as instructed on Canvas.
-3. **Everyone:** open the new repository in a **Codespace** (Code → Codespaces →
-   Create). The environment (R, Quarto, Python) sets up automatically.
-4. Complete the **M0: Group Formation** deliverables in
-   `milestones/m0-group-formation/submission/` and submit your repository link
-   on Canvas.
+**Headline findings:** Canada's published crude rate was 7.8 deaths per 100,000 in 2016 and 16.2 in 2024, an observed endpoint increase of 8.4 (107.7%). Jurisdiction trajectories vary, and sex-specific ratios are available only where both published rates are usable. These descriptive results do not explain causes or justify ranking jurisdictions.
 
-> Create the repository from this template — do **not** start from a blank
-> repository. Using the template gives you the milestone structure, the
-> devcontainer, and the project configuration already in place.
-
-## Viewing rendered output
-
-<!-- 🤖 AI edit (Claude), 2026-10-06: this section, ported from the HDSx-workspace README. -->
-After you render a document (**View → Command Palette → Quarto: Render
-Document**), open the **Ports** tab (next to **Terminal**), click the globe icon
-on the **Rendered reports** row, and click the `.html` file in the list that
-opens. Keep that browser tab open and reload it after each render. Plots from
-**Run Cell** appear in a plot tab inside VS Code. If the browser tab is empty or
-shows an error, run `pkill -f http.server; python3 -m http.server 8000 --bind 127.0.0.1`
-in the terminal, leave it running, and reload the tab. Never click **Make
-Public** on this port: anyone with the link could then browse your whole
-repository.
-
-## Project map
+## Repository map
 
 ```text
-.
-├── .devcontainer/        <- Codespace setup (R + Quarto + Python); do not edit unless asked
-├── _quarto.yml           <- Quarto project configuration
-├── data/                 <- Data-access materials (see data/README.md)
-├── report/               <- Final report source + rendered output
-├── dashboard/            <- Dashboard-style KT product
-├── milestones/           <- One folder per milestone; put work in each submission/
-│   ├── m0-group-formation/
-│   ├── m1-proposal/
-│   ├── m2-preliminary-analysis/
-│   ├── m3-project-update/
-│   ├── m4-peer-review/
-│   ├── m5-presentation/  <- narrated deck, submitted with the Final Portfolio
-│   └── final-portfolio/
-└── references.bib        <- Project references (BibTeX)
+data/                 <- Fixed public CSV snapshot and data notes
+dashboard/            <- Static dashboard-style knowledge-translation preview
+milestones/           <- Group milestone submissions and final portfolio
+  m5-presentation/submission/
+                      <- Presentation, final report, and supporting notes
+references.bib        <- BibTeX sources for Quarto documents
+README.md             <- Project overview and rerun instructions
 ```
 
-## How milestones work
+Key final artifacts:
 
-Each `milestones/<milestone>/README.md` lists the exact files that milestone
-expects and links to its full brief in the course book. Put your work in that
-milestone's `submission/` folder using the exact filenames, then submit your
-repository link on Canvas with the latest commit hash.
+- Report source: [milestones/m5-presentation/submission/report.qmd](milestones/m5-presentation/submission/report.qmd)
+- Rendered report: [milestones/m5-presentation/submission/report.html](milestones/m5-presentation/submission/report.html)
+- KT preview source: [dashboard/dashboard.qmd](dashboard/dashboard.qmd)
+- Rendered KT preview: [dashboard/dashboard.html](dashboard/dashboard.html)
+- Presentation source: [milestones/m5-presentation/submission/slides.qmd](milestones/m5-presentation/submission/slides.qmd)
+- Rendered presentation: [milestones/m5-presentation/submission/slides.html](milestones/m5-presentation/submission/slides.html)
+- Final portfolio: [milestones/final-portfolio/submission/](milestones/final-portfolio/submission/)
 
-The milestone schedule, point values, and full instructions live in the course
-book: <https://ehsanx.github.io/HDSx/milestones/>.
+## Reproduce the final artifacts
 
-## Working rules
+Run these commands from the repository root in the configured Codespace or local environment:
 
-- **Work from the repository root** so relative paths resolve.
-- **Commit required rendered outputs** (for example `report.html`) together with
-  their source. Do not add global `*.html` or `*.pdf` rules to `.gitignore`.
-- **Use relative paths only** — no machine-specific paths.
-- **Keep it reproducible:** the project should render in a fresh Codespace with
-  no manual steps. The Final Portfolio is graded against the course
-  Reproducibility Contract.
-- **Do not commit** raw restricted, private, identifiable, or culturally
-  sensitive data. See `data/README.md`.
-- **Disclose AI use:** every milestone includes an `ai-use-note.md` (a single
-  sentence if AI was not used).
+```sh
+quarto render milestones/m5-presentation/submission/report.qmd
+quarto render dashboard/dashboard.qmd
+quarto render milestones/m5-presentation/submission/slides.qmd
+```
+
+Required R packages are `readr`, `dplyr`, `tidyr`, `knitr`, and `ggplot2`.
+
+## Data and stewardship
+
+The source is the Public Health Agency of Canada's public *Opioid- and Stimulant-related Harms in Canada* data. The snapshot and access notes are in [data/README.md](data/README.md). No raw individual-level records or credentials are committed. Suppressed and unavailable values remain missing, and 2025 reporting changes are disclosed in the report and slide deck.

@@ -1,3 +1,12 @@
 # Dashboard / KT product
 
-Your dashboard-style knowledge-translation product lives here (Quarto dashboard source + rendered output, or a documented static preview/screenshot). A live dashboard is not required; a static preview is acceptable.
+# Dashboard-style knowledge translation preview
+
+- `dashboard.qmd` — static preview source
+- `dashboard.html` — rendered preview
+
+Open `dashboard.html` directly or render it from the repository root:
+
+```sh
+quarto render dashboard/dashboard.qmd
+```

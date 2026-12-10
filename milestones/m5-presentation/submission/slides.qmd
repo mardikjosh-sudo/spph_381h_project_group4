@@ -1,0 +1,365 @@
+---
+title: "Trends in Public Health Agency of Canada Apparent Opioid Toxicity Death Rates and Male-to-Female Rate Ratios Across Canada's Provinces and Territories, 2016–2025"
+subtitle: "Audience: provincial and regional public-health decision makers | Purpose: local surveillance briefing"
+author: "Sky, Tyler, Josh, and Nicolas"
+bibliography: ../../../references.bib
+execute:
+  echo: false
+  message: false
+  warning: false
+format:
+  revealjs:
+    theme: simple
+    slide-number: true
+    embed-resources: true
+    fig-align: center
+    code-line-numbers: false
+    transition: none
+    css: slides.css
+---
+
+```{r}
+#| label: setup
+#| include: false
+library(readr)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+
+roots <- c(".", "../../..")
+repo_root <- roots[file.exists(file.path(roots, "data/SubstanceHarmsData.csv"))][1]
+if (is.na(repo_root)) stop("Cannot find data/SubstanceHarmsData.csv.")
+
+source_df <- read_csv(
+  file.path(repo_root, "data/SubstanceHarmsData.csv"),
+  col_types = cols(.default = col_character()),
+  na = character()
+)
+
+panel <- source_df |>
+  filter(
+    Substance == "Opioids",
+    Source == "Deaths",
+    Time_Period == "By year",
+    Year_Quarter %in% as.character(2016:2025),
+    Unit == "Crude rate",
+    (Specific_Measure == "Overall numbers" & Disaggregator == "") |
+      (Specific_Measure == "Sex" & Disaggregator %in% c("Male", "Female"))
+  ) |>
+  transmute(
+    Region,
+    Year = as.integer(Year_Quarter),
+    measure = case_when(
+      Specific_Measure == "Overall numbers" ~ "overall",
+      Disaggregator == "Male" ~ "male",
+      TRUE ~ "female"
+    ),
+    raw = trimws(Value)
+  ) |>
+  mutate(
+    rate = if_else(grepl("^[0-9]+([.][0-9]+)?$", raw),
+                   as.numeric(raw), NA_real_)
+  ) |>
+  pivot_wider(
+    names_from = measure,
+    values_from = c(raw, rate),
+    names_glue = "{measure}_{.value}"
+  ) |>
+  mutate(
+    partial_year = Region == "Nunavut" & Year == 2023,
+    reporting_change =
+      Region %in% c("Canada", "British Columbia", "Quebec") & Year == 2025,
+    ratio_rate = if_else(
+      !is.na(male_rate) & !is.na(female_rate) & female_rate > 0,
+      male_rate / female_rate,
+      NA_real_
+    )
+  )
+
+jurisdictions <- panel |> filter(Region != "Canada")
+canada_reference <- panel |> filter(Region == "Canada") |> select(-Region)
+```
+
+## Audience, purpose, and question
+
+**Audience:** Provincial and regional public-health decision makers
+
+**Purpose:** Support a local briefing with a cautious picture of published opioid-death surveillance.
+
+**Question:** How did reported annual crude opioid toxicity death rates vary across Canada and its provinces and territories from 2016–2025?
+
+**Secondary question:** Where usable male and female rates were reported, how did the reported male-to-female ratio vary?
+
+**Decision use:** Identify patterns for further review; do not rank jurisdictions or infer cause.
+
+::: {.notes}
+State the audience and purpose before the evidence. The primary and secondary questions match the report. Emphasize that this supports discussion and follow-up, not policy selection or cause determination.
+:::
+
+## Data source, sample, and stewardship
+
+**Source:** Public Health Agency of Canada, *Opioid- and Stimulant-related Harms in Canada* [@phac-harms-2026]
+
+- **Snapshot:** September 22, 2026
+- **Selected evidence:** 420 annual crude-rate records
+- **Analytic panel:** 140 jurisdiction-years across 14 jurisdictions
+- **Measures:** published overall, male, and female crude rates
+
+**Exclusions and gaps**
+
+- 2026 partial-year records and non-crude-rate measures excluded
+- Nunavut 2023 excluded from the common 2016–2024 summary
+- Suppressed/unavailable values remain missing
+- 2025 reporting changes limit direct comparability
+
+**Stewardship:** aggregate published values only; no individual records
+
+::: {.notes}
+Describe the fixed PHAC snapshot and the exact analytic scope. Missing values are not estimates. The 2025 and Nunavut caveats should remain visible. Technical definitions are in the linked PHAC technical notes.
+:::
+
+## Main finding: Canada endpoint comparison
+
+```{r}
+#| fig-align: center
+#| fig-width: 11
+#| fig-height: 6.2
+
+canada <- panel |> filter(Region == "Canada")
+
+ggplot(canada, aes(x = Year)) +
+  geom_line(
+    aes(y = if_else(reporting_change, NA_real_, overall_rate),
+        linetype = "Canada annual rate"),
+    colour = "#0072B2",
+    linewidth = 1.1
+  ) +
+  geom_point(
+    aes(y = overall_rate, shape = reporting_change),
+    colour = "#0072B2",
+    size = 3.4
+  ) +
+  scale_shape_manual(
+    name = NULL,
+    values = c("FALSE" = 16, "TRUE" = 17),
+    labels = c("Other years", "2025 reporting caution"),
+    guide = guide_legend(order = 2, override.aes = list(size = 4.5))
+  ) +
+  scale_linetype_manual(
+    name = NULL,
+    values = c("Canada annual rate" = "solid"),
+    guide = guide_legend(order = 1)
+  ) +
+  scale_x_continuous(breaks = c(2016, 2018, 2020, 2022, 2024, 2025)) +
+  scale_y_continuous(limits = c(0, NA),
+                     expand = expansion(mult = c(0, 0.08))) +
+  labs(
+    title = "Canada crude opioid toxicity death rate",
+    x = "Year",
+    y = "Reported crude deaths per 100,000"
+  ) +
+  theme_minimal(base_size = 16) +
+  theme(
+    legend.position = "bottom",
+    legend.text = element_text(face = "bold", size = 11),
+    plot.title = element_text(face = "bold", size = 20, hjust = 0.5),
+    axis.title = element_text(face = "bold", size = 14),
+    axis.text = element_text(size = 12)
+  )
+```
+
+**Claim:** **7.8 in 2016 → 16.2 in 2024**
+
+**Evidence:** observed absolute increase of **8.4 per 100,000** (107.7% relative to 2016)
+
+**Limitation:** endpoints do not show every intervening change or explain why the rate changed.
+
+**Source:** PHAC surveillance data [@phac-harms-2026]; 2025 reporting caution [@phac-technical-notes].
+
+::: {.notes}
+Present the national claim, evidence, and limitation together. 7.8 and 16.2 are crude published rates. 107.7 percent is a relative endpoint change. Do not imply that the rate rose every year or that the cause is known.
+:::
+
+## Regional trajectories: variation and gaps
+
+```{r}
+#| fig-align: center
+#| fig-width: 11
+#| fig-height: 6.4
+
+jurisdictions_plot <- jurisdictions |>
+  mutate(
+    plot_rate = if_else(partial_year, NA_real_, overall_rate),
+    line_rate = if_else(reporting_change, NA_real_, plot_rate)
+  )
+
+ggplot(jurisdictions_plot, aes(x = Year)) +
+  geom_line(
+    data = canada_reference,
+    aes(y = if_else(reporting_change, NA_real_, overall_rate),
+        colour = "Canada reference"),
+    linewidth = 0.55,
+    na.rm = TRUE
+  ) +
+  geom_line(
+    aes(y = line_rate, colour = "Province or territory"),
+    linewidth = 0.55,
+    na.rm = TRUE
+  ) +
+  geom_point(
+    aes(y = plot_rate, shape = reporting_change),
+    colour = "#0072B2",
+    size = 1.2,
+    na.rm = TRUE
+  ) +
+  facet_wrap(~Region, ncol = 4) +
+  scale_colour_manual(
+    name = NULL,
+    values = c(
+      "Canada reference" = "#595959",
+      "Province or territory" = "#0072B2"
+    )
+  ) +
+  scale_shape_manual(
+    name = NULL,
+    values = c("FALSE" = 16, "TRUE" = 17),
+    labels = c("Other years", "2025 caution")
+  ) +
+  scale_x_continuous(breaks = c(2016, 2020, 2025)) +
+  scale_y_continuous(limits = c(0, NA),
+                     expand = expansion(mult = c(0, 0.05))) +
+  labs(
+    title = "Annual reported crude opioid toxicity death rates",
+    x = "Year",
+    y = "Deaths per 100,000"
+  ) +
+  theme_minimal(base_size = 10) +
+  theme(
+    legend.position = "bottom",
+    legend.text = element_text(face = "bold", size = 9),
+    plot.title = element_text(face = "bold", size = 16, hjust = 0.5),
+    axis.title = element_text(face = "bold", size = 10),
+    axis.text = element_text(size = 8),
+    strip.text = element_text(face = "bold", size = 8),
+    panel.spacing = unit(0.35, "lines")
+  )
+```
+
+**Interpretation:** Regional patterns vary, but gaps show where published evidence is incomplete.
+
+**Limitation:** crude, non-age-adjusted rates should not be used to rank jurisdictions or infer cause.
+
+**Source:** PHAC 2016–2025 annual provincial and territorial series [@phac-harms-2026].
+
+::: {.notes}
+This is the small-multiple graph used in the report. It shows each province or territory against the grey Canada reference. Gaps indicate suppressed, unavailable, or excluded values. The 2025 points are marked rather than connected.
+:::
+
+## Male-to-female rate ratios
+
+```{r}
+#| fig-align: center
+#| fig-width: 11
+#| fig-height: 6.4
+
+ratio_plot <- jurisdictions |>
+  mutate(
+    plot_ratio = if_else(partial_year, NA_real_, ratio_rate),
+    line_ratio = if_else(reporting_change, NA_real_, plot_ratio)
+  )
+
+no_ratio <- ratio_plot |>
+  group_by(Region) |>
+  summarise(no_values = all(is.na(plot_ratio)), .groups = "drop") |>
+  filter(no_values)
+
+ggplot(ratio_plot, aes(x = Year)) +
+  geom_hline(
+    aes(yintercept = 1, linetype = "Male = female"),
+    colour = "#595959"
+  ) +
+  geom_line(
+    aes(y = line_ratio),
+    colour = "#0072B2",
+    linewidth = 0.65,
+    na.rm = TRUE
+  ) +
+  geom_point(
+    aes(y = plot_ratio, shape = reporting_change),
+    colour = "#0072B2",
+    size = 1.5,
+    na.rm = TRUE
+  ) +
+  geom_text(
+    data = no_ratio,
+    aes(x = 2020.5, y = 0.5),
+    label = "No defined ratio",
+    inherit.aes = FALSE,
+    size = 2.5
+  ) +
+  facet_wrap(~Region, ncol = 4) +
+  scale_shape_manual(
+    name = NULL,
+    values = c("FALSE" = 16, "TRUE" = 17),
+    labels = c("Other years", "2025 caution")
+  ) +
+  scale_linetype_manual(
+    name = NULL,
+    values = c("Male = female" = "dashed")
+  ) +
+  scale_x_continuous(breaks = c(2016, 2020, 2025)) +
+  scale_y_continuous(limits = c(0, NA),
+                     expand = expansion(mult = c(0, 0.08))) +
+  labs(
+    title = "Male-to-female ratio of reported crude opioid toxicity death rates",
+    x = "Year",
+    y = "Male-to-female ratio"
+  ) +
+  theme_minimal(base_size = 10) +
+  theme(
+    legend.position = "bottom",
+    legend.text = element_text(face = "bold", size = 9),
+    plot.title = element_text(face = "bold", size = 15, hjust = 0.5),
+    axis.title = element_text(face = "bold", size = 10),
+    axis.text = element_text(size = 8),
+    strip.text = element_text(face = "bold", size = 8),
+    panel.spacing = unit(0.35, "lines")
+  )
+```
+
+**Interpretation:** Above 1, the reported male rate is higher; below 1, the reported female rate is higher.
+
+**Limitation:** missing ratios do not mean equality, and rounded crude rates limit precision.
+
+**Source:** PHAC 2016–2025 sex-specific crude rates [@phac-harms-2026].
+
+::: {.notes}
+Explain that male and female here describe published source categories, not a complete measure of gender identity. A ratio is only calculated when both usable rates exist and the female denominator is positive.
+:::
+
+## Practical meaning and limitation
+
+**Three findings**
+
+1. Canada’s reported crude rate was higher in 2024 than in 2016.
+2. Jurisdiction trajectories and data availability vary.
+3. Male-to-female ratios are reportable only for some jurisdictions and years.
+
+**What the evidence cannot do**
+
+- It cannot explain cause or evaluate policy effectiveness.
+- It cannot rank jurisdictions using crude, non-age-adjusted rates.
+- It cannot treat suppression or missing ratios as zero or equality.
+- It cannot establish statistical certainty.
+
+**Next step:** Pair PHAC surveillance with local age-standardized, investigation-complete, and reporting-context indicators before action.
+
+**Source and stewardship:** PHAC public aggregate surveillance data [@phac-harms-2026; @phac-technical-notes].
+
+### Sources for the data and methods
+
+The first reference is the PHAC surveillance dataset; the second explains its definitions, coverage, and reporting cautions.
+
+::: {.notes}
+Close with the three findings and the boundary. The practical next step is a local evidence review, not a final policy decision. Keep all caveats visible when the slides are reused.
+:::
