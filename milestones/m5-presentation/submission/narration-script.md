@@ -2,102 +2,54 @@
 
 **Deck sequence:** opening title slide, then six content slides
 
-**Estimated length:** 6–7 minutes at a measured pace
+**Estimated length:** 5–6 minutes at a measured pace
 
 ## Opening title slide
 
-Good afternoon. Our team is Sky, Tyler, Josh, and Nicolas, and we will present trends in apparent opioid toxicity death rates across Canada from 2016 to 2025.
+Hi everyone. We’re Sky, Tyler, Josh, and Nicolas. Today we’re looking at reported deaths from apparent opioid toxicity in Canada from 2016 to 2025.
 
-We are sharing work from a public-surveillance project for provincial and regional public-health decision makers. The goal is to support a local briefing with a clear, cautious picture of what the data show and what they cannot show.
+One number stood out when we looked at the national trend. By 2024, the reported death rate was more than twice what it was in 2016. We’ll walk through that trend and then look at what the provincial and territorial data add.
 
 ## Slide 1: Audience, purpose, and question
 
-Our audience is provincial and regional public-health decision makers. We want to help them identify patterns that deserve further review.
+We put this together for provincial and regional public health teams. We wanted to see how reported rates changed over time and which patterns a local team might want to look into. We also looked at how the male and female rates compared in years where both were available.
 
-Our purpose is not to select a policy, rank jurisdictions, or claim that a service caused a change. The primary question is:
-
-How did reported annual crude opioid toxicity death rates vary across Canada and its provinces and territories from 2016 to 2025?
-
-We also examine the reported male-to-female crude-rate ratio where both sex-specific values were usable.
-
-A crude rate is an annual count per 100,000 people without adjustment for age structure. This means the evidence is descriptive. It can help a briefing begin, but it cannot explain cause or support a jurisdiction ranking.
+You’ll hear us say “crude rate” throughout the presentation. That’s the number of reported deaths per 100,000 people. That gives us a common scale across places. Differences in the age of each population can affect how those crude rates compare.
 
 ## Slide 2: Data source, sample, and stewardship
 
-The data come from the Public Health Agency of Canada, *Opioid- and Stimulant-related Harms in Canada*. We use the September 22, 2026 CSV snapshot committed in the project repository.
+The numbers come from the Public Health Agency of Canada. We used the September 22, 2026 snapshot of its opioid and stimulant harms data. The source gives us public summaries by place and year.
 
-We selected 420 annual crude-rate records, forming 140 jurisdiction-years across 14 jurisdictions: 13 provinces and territories plus the separate Canada reference series.
+We pulled 420 annual crude-rate records across 140 combinations of place and year. We looked at overall, male, and female rates across the 13 provinces and territories, with Canada as a separate national reference. The partial-year figures for 2026 fall outside our study period.
 
-For each jurisdiction-year, we considered overall, male, and female crude rates when reported. Suppressed or unavailable values remain missing. We did not turn them into zeroes or estimate hidden values. Published zeroes remain zero.
-
-The report also omits 2026 partial-year records and other non-crude-rate measures. The table marks Nunavut’s 2023 data as partial-year, and we exclude it from full-year comparisons.
-
-The 2025 values remain visible in the annual figures and endpoint comparison, but they are cautioned as reporting changes. These data are aggregate and published, not individual records. We do not identify people or rank communities or jurisdictions.
+We kept suppressed or unavailable rates missing and kept the zeroes that PHAC actually reported. Nunavut’s 2023 data cover only part of the year, so the report table marks them with a P and we leave them out of full-year comparisons.
 
 ## Slide 3: Main finding: Canada endpoint comparison
 
-The first main figure shows Canada’s published crude opioid toxicity death rate over time.
+This blue line shows Canada’s reported rate year by year. The rate was 7.8 deaths per 100,000 people in 2016 and 16.2 in 2024. That’s 8.4 more deaths per 100,000 people, an increase of about 108 percent.
 
-In 2016, the Canada rate was 7.8 deaths per 100,000 people. In 2024, it was 16.2.
-
-That is an absolute increase of 8.4 deaths per 100,000, or 107.7 percent relative to 2016.
-
-This is a clear observed difference, but two endpoints do not show every intervening change. They do not show whether the rate rose every year, or why it changed.
-
-The blue line shows the annual pattern. The circular points mark regular published values, while the triangle marks 2025 because of reporting changes. The vertical axis begins at zero and is labeled in deaths per 100,000.
-
-The source is PHAC, and the reporting caveat comes from the PHAC technical notes.
+Look at what happened in the years between those two points. The rate reached 20.2 in 2023 before falling to 16.2 in 2024. That drop is easy to miss if we only compare the start and end of the period. The triangle at the far right is 2025. Reporting changed that year, so we show it as a separate point.
 
 ## Slide 4: Regional trajectories and gaps
 
-The report also provides one small-multiple panel for each province and territory. The blue line shows that jurisdiction, and the grey line shows the Canada reference.
+Now let’s look at the provinces and territories. Each panel uses the same scale. The blue line shows the local rate, and the grey line gives you Canada as a reference.
 
-The panels use common axes, so differences in level and direction can be compared more consistently. Gaps show suppressed, unavailable, or excluded values. A gap does not mean the death rate was zero.
+Take B.C. and Ontario. Both reported lower rates in 2024 than in 2023, and the drop was bigger in B.C. Seeing the two lines side by side makes it easier to spot places that move in the same direction even when their rates are quite different.
 
-Regional patterns vary, but missing values and reporting coverage limit the strength of the comparison. Crude rates are not age-adjusted, so differences may reflect population age structure, reporting coverage, population size, investigation status, or classification practices.
-
-These trajectories can identify questions for local follow-up. They cannot rank jurisdictions or establish that a service caused a change.
+Some panels have gaps because values were suppressed, unavailable, or excluded. You’ll also see separate triangles for B.C. and Quebec in 2025. Those flag changes in how the data were reported.
 
 ## Slide 5: Male-to-female rate ratios
 
-The next figure shows the male-to-female crude-rate ratio where both sex-specific rates were usable.
+For this chart, we divided the reported male rate by the reported female rate. The dashed line at one means the rates are equal. A point at two, for example, means the reported male rate was twice the female rate for that place and year.
 
-Above the dashed line at one, the reported male crude rate is higher. Below one, the reported female crude rate is higher.
-
-A missing ratio does not mean equality. It means a value was suppressed, unavailable, or produced a zero female denominator.
-
-The ratio uses rounded PHAC rates and is approximate. Prince Edward Island and Nunavut illustrate jurisdictions with limited usable sex-specific evidence.
-
-The source fields labeled male and female are published surveillance categories. They are not a complete measure of gender identity.
-
-The 2025 points remain marked for reporting cautions. Missing evidence, crude rates, and reporting changes prevent ranking or causal interpretation.
+Prince Edward Island and Nunavut are examples of places where we couldn’t calculate a ratio. We need both rates to be available and the female rate to be above zero. Where we can calculate it, the ratio gives us a way to see how the gap changes over time. The numbers are approximate because PHAC rounds the original rates. Male and female are the sex categories PHAC reports.
 
 ## Slide 6: Practical meaning and limitations
 
-The final evidence slide has three findings:
+So what can a local public health team do with these charts? If a rate jumps or drops, a team can pick out that year and check it against their own records. We’d start by seeing whether the same pattern appears in the age-adjusted rates and whether the counts change as more investigations are completed. We’d also check whether reporting practices changed around the same time.
 
-First, Canada’s reported crude rate was higher in 2024 than in 2016.
-
-Second, regional trajectories and data availability vary.
-
-Third, male-to-female ratios are reportable only for some jurisdictions and years.
-
-The evidence cannot explain cause, evaluate policy effectiveness, rank jurisdictions using crude rates, or establish statistical certainty.
-
-It also should not turn suppression or missing ratios into zeroes or equality.
-
-The practical next step is local surveillance review. Decision makers should add local age-standardized indicators, investigation-complete counts, reporting and investigation-delay information, and population context.
-
-The proper question is: what additional evidence is needed before acting?
-
-The references identify the PHAC surveillance dataset and the technical notes behind its definitions and reporting cautions.
+The charts give us a starting point by showing when and where the reported rates changed. Understanding why those changes happened would take more evidence.
 
 ## Closing
 
-In summary, the national endpoint changed from 7.8 to 16.2, but the endpoints do not explain why.
-
-Regional and sex-specific patterns may help public-health decision makers identify follow-up questions. However, incomplete and non-age-adjusted surveillance data cannot support causal or ranking claims.
-
-The strongest next step is to combine these patterns with more comparable local evidence and keep the limitations visible.
-
-Thank you.
+Canada’s reported rate more than doubled between 2016 and 2024. What the regional charts add is a way to see where that national story lines up with what happened locally and where it differs. Thanks for listening.
