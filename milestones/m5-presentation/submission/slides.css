@@ -1,0 +1,83 @@
+.reveal h1 {
+  font-size: 1.28em;
+  line-height: 1.05;
+}
+
+.reveal h2 {
+  font-size: 1.12em;
+  margin-bottom: 0.35em;
+}
+
+.reveal h3 {
+  font-size: 0.86em;
+}
+
+.reveal p,
+.reveal li {
+  font-size: 0.68em;
+  line-height: 1.25;
+}
+
+.reveal ul {
+  margin-top: 0.25em;
+}
+
+.reveal strong {
+  font-weight: 700;
+}
+
+.reveal .title-slide h1 {
+  font-size: 1.30em;
+}
+
+.reveal .title-slide p {
+  font-size: 0.70em;
+}
+
+.reveal .slides section {
+  text-align: left;
+}
+
+.reveal .title-slide {
+  text-align: center;
+}
+
+.reveal .slide-number {
+  font-size: 0.55em;
+}
+
+.reveal .cell-output-display {
+  text-align: center;
+}
+
+.reveal .cell-output-display img,
+.reveal figure img {
+  display: block;
+  margin-left: auto;
+  margin-right: auto;
+  max-width: 96%;
+  max-height: 62vh;
+  object-fit: contain;
+}
+
+.reveal figure {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.reveal .slides section:has(#refs) #refs {
+  max-width: 92%;
+  margin: 0.35em auto 0;
+  font-size: 0.68em;
+  line-height: 1.25;
+  text-align: left;
+}
+
+.reveal .slides section:has(#refs) #refs .csl-entry {
+  margin-bottom: 0.7em;
+  overflow-wrap: anywhere;
+}
+
+.reveal .slides section:has(#refs) #refs a {
+  overflow-wrap: anywhere;
+}

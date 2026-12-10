@@ -1,0 +1,546 @@
+---
+title: "Trends in Public Health Agency of Canada Apparent Opioid Toxicity Death Rates and Male-to-Female Rate Ratios Across Canada's Provinces and Territories, 2016–2025"
+subtitle: "Descriptive report for provincial and regional public-health readers"
+author: "Sky, Tyler, Josh, and Nicolas"
+bibliography: ../../../references.bib
+execute:
+  message: false
+  warning: false
+format:
+  html:
+    embed-resources: true
+    code-fold: true
+    fig-cap-location: top
+---
+
+## Purpose and audience
+
+This final report is for provincial and regional public-health decision makers. It summarizes PHAC's published rates and highlights patterns that may need local follow-up. It does not explain causes or evaluate policies, services, or funding decisions.
+
+## Question
+
+How did PHAC's published crude annual rates of apparent opioid toxicity deaths vary across Canada's provinces and territories from 2016 to 2025?
+When both male and female rates are available, how did the male-to-female rate ratio vary?
+
+## Data source and provenance
+
+The analysis uses PHAC's public *Opioid- and Stimulant-related Harms in Canada* release [@phac-harms-2026].
+We use the September 22, 2026 CSV snapshot, accessed October 26, 2026.
+PHAC's technical notes [@phac-technical-notes] describe the definitions, reporting changes, and coverage.
+The data are aggregate surveillance values, not individual records.
+
+```{r}
+#| label: setup
+
+library(readr)
+library(dplyr)
+library(tidyr)
+library(knitr)
+library(ggplot2)
+```
+
+```{r}
+#| label: analysis-import-and-validate
+# Import the fixed public snapshot and record the output location.
+roots <- c(".", "../../..")
+repo_root <- roots[file.exists(file.path(roots, "data/SubstanceHarmsData.csv"))][1]
+
+if (is.na(repo_root)) stop("Cannot find data/SubstanceHarmsData.csv.")
+
+source_df <- read_csv(
+  file.path(repo_root, "data/SubstanceHarmsData.csv"),
+  col_types = cols(.default = col_character()),
+  na = character()
+)
+```
+
+```{r}
+#| label: analysis-reshape-and-derive
+# Select the three annual crude-rate measures and reshape them to one row per jurisdiction-year.
+selected <- source_df |>
+  filter(
+    Substance == "Opioids",
+    Source == "Deaths",
+    Time_Period == "By year",
+    Year_Quarter %in% as.character(2016:2025),
+    Unit == "Crude rate",
+    (Specific_Measure == "Overall numbers" & Disaggregator == "") |
+      (Specific_Measure == "Sex" & Disaggregator %in% c("Male", "Female"))
+  ) |>
+  transmute(
+    Region,
+    Year = as.integer(Year_Quarter),
+    measure = case_when(
+      Specific_Measure == "Overall numbers" ~ "overall",
+      Disaggregator == "Male" ~ "male",
+      TRUE ~ "female"
+    ),
+    raw = trimws(Value)
+  )
+
+stopifnot(!anyDuplicated(selected[c("Region", "Year", "measure")]))
+
+is_numeric <- grepl("^[0-9]+([.][0-9]+)?$", selected$raw)
+
+selected$rate <- NA_real_
+selected$rate[is_numeric] <- as.numeric(selected$raw[is_numeric])
+
+selected$status <- case_when(
+  is_numeric ~ "Reported",
+  selected$raw == "Suppr." ~ "Suppressed",
+  selected$raw == "n/a" ~ "Unavailable",
+  TRUE ~ "Unexpected"
+)
+
+stopifnot(!any(selected$status == "Unexpected"))
+
+panel <- selected |>
+  pivot_wider(
+    names_from = measure,
+    values_from = c(raw, rate, status),
+    names_glue = "{measure}_{.value}"
+  ) |>
+  mutate(
+    partial_year = Region == "Nunavut" & Year == 2023,
+    definition_change =
+      Region %in% c("British Columbia", "Quebec", "Canada") & Year == 2025,
+    ratio_rate = if_else(
+      !is.na(male_rate) & !is.na(female_rate) & female_rate > 0,
+      male_rate / female_rate,
+      NA_real_
+    ),
+    ratio_status = case_when(
+      male_status == "Suppressed" |
+        female_status == "Suppressed" ~ "Suppressed",
+      male_status == "Unavailable" |
+        female_status == "Unavailable" ~ "Unavailable",
+      female_rate == 0 ~ "Zero denominator",
+      !is.na(ratio_rate) ~ "Reported",
+      TRUE ~ "Unexpected"
+    )
+  ) |>
+  arrange(Region, Year)
+
+stopifnot(!anyDuplicated(panel[c("Region", "Year")]))
+stopifnot(nrow(panel) == 140, n_distinct(panel$Region) == 14)
+
+selection_flow <- data.frame(
+  Step = c(
+    "Source CSV rows",
+    "Selected rate records",
+    "Unique region-years"
+  ),
+  N = c(nrow(source_df), nrow(selected), nrow(panel))
+)
+```
+
+## Setup
+
+```{r}
+#| label: tbl-selection-flow
+#| tbl-cap: "Selection flow: three rate records (overall, male, and female) form one jurisdiction-year."
+kable(selection_flow)
+```
+
+@tbl-selection-flow documents the data-reduction steps that lead from the full PHAC CSV to the 140 comparable jurisdiction-years used in this report.
+It is important because it shows that the analysis focused on opioid-death crude rates with annual coverage, rather than mixing in percentages, counts, or quarterly records.
+The three measures in each row—overall, male, and female—allow the report to answer both parts of the question: how regional rates vary over time and whether the reported male-to-female gap varies across jurisdictions.
+
+The fixed source file is `data/SubstanceHarmsData.csv`.
+Each analysis record represents one jurisdiction in one year, not a person or a death.
+We select annual crude rates for opioid deaths from 2016 through 2025, including overall rates and rates reported for males and females.
+Crude rates are not adjusted for age.
+We exclude quarterly data, partial 2026 data, and records about other substances.
+Canada is PHAC's national reference series, not an additional province or territory.
+
+## Methods: selection and exclusions
+
+The code creates a common-year summary using 2016–2024 and excludes Nunavut 2023 because it is a partial year. This gives jurisdictions the same comparison window and avoids mixing complete and partial years. The full panel, including 2025, remains available for the availability audit and annual figures; 2025 is outside the summary because selected series have reporting changes. The counts table shows the records outside the common window and the number retained.
+
+```{r}
+#| label: analysis-summary-eligibility
+# Use a common 2016–2024 window while retaining the full panel for the availability audit and figures.
+summary_df <- panel |>
+  filter(Year <= 2024, !partial_year)
+
+selection_counts <- data.frame(
+  Step = c(
+    "Selected region-years",
+    "2025 rows outside common window",
+    "Partial-year Nunavut 2023 exclusion",
+    "Regional-summary region-years"
+  ),
+  N = c(
+    nrow(panel),
+    sum(panel$Year == 2025),
+    sum(panel$partial_year),
+    nrow(summary_df)
+  )
+)
+```
+
+## Cohort
+
+```{r}
+#| label: tbl-selection-counts
+#| tbl-cap: "Selection counts for the common 2016–2024 summary window; the full 2016–2025 panel remains available for the audit and annual figures."
+kable(selection_counts)
+```
+
+@tbl-selection-counts explains the two rules that make the regional comparison interpretable: 2025 is separated because reporting changed in some series, and Nunavut 2023 is removed because it covers only part of the year.
+It is important because it identifies exactly how many region-years remain in the 2016–2024 summary and therefore supports transparent comparisons across places.
+These counts lead directly to @tbl-regional-summary, where the common-year table uses source codes for gaps rather than replacing missing values or estimates.
+
+```{r}
+#| label: analysis-missingness
+# Summarize availability across the full 2016–2025 panel before summary exclusions.
+measures <- c("overall", "male", "female", "ratio")
+
+missingness <- bind_rows(lapply(measures, function(m) {
+  v <- panel[[paste0(m, "_rate")]]
+  s <- panel[[paste0(m, "_status")]]
+
+  data.frame(
+    Measure = m,
+    Region_year_N = nrow(panel),
+    Numeric_N = sum(!is.na(v)),
+    Missing_N = sum(is.na(v)),
+    Missing_percent = round(100 * mean(is.na(v)), 1),
+    Suppressed_N = sum(s == "Suppressed"),
+    Unavailable_N = sum(s == "Unavailable"),
+    Zero_denominator_N = sum(s == "Zero denominator")
+  )
+}))
+
+```
+
+## Missingness
+
+Before exclusion, the denominator for the availability audit is 140 unique jurisdiction-years.
+This matters because missing sex-specific rates limit what can be inferred about the male-to-female gap, while a missing overall rate can limit a jurisdiction's annual trend.
+@tbl-missingness-summary separates reported, suppressed, unavailable, and zero-denominator values so later tables and figures are read with the appropriate data coverage.
+We keep suppressed and unavailable values missing; we do not treat them as zero or estimate them.
+A published zero remains zero.
+We calculate a male-to-female ratio only when both rates are reported and the female rate is above zero.
+Because PHAC publishes rounded rates, the ratios are approximate.
+We do not know whether years with missing values differ systematically from years with reported values, so the summaries describe only the available data.
+
+```{r}
+#| label: tbl-missingness-summary
+#| tbl-cap: "Availability before summary exclusions; N counts region-years."
+kable(
+  missingness
+)
+```
+
+@tbl-missingness-summary identifies how complete each measure is across the 140 selected jurisdiction-years.
+The table therefore prevents the later summaries and graphics from being read as complete estimates: it shows where the answer can be supported from reported data and where evidence is absent.
+The availability summary covers all 140 selected jurisdiction-years, including 2025 and years later excluded from @tbl-regional-summary.
+
+```{r}
+#| label: analysis-regional-summary
+annual_overall <- summary_df |>
+  select(Region, Year, Value = overall_raw, Status = overall_status, partial_year) |>
+  mutate(Measure = "Overall")
+
+annual_female <- summary_df |>
+  select(Region, Year, Value = female_raw, Status = female_status, partial_year) |>
+  mutate(Measure = "Female")
+
+annual_male <- summary_df |>
+  select(Region, Year, Value = male_raw, Status = male_status, partial_year) |>
+  mutate(Measure = "Male")
+
+annual_summary <- bind_rows(annual_overall, annual_female, annual_male) |>
+  mutate(
+    Measure = factor(Measure, levels = c("Overall", "Female", "Male")),
+    Cell = case_when(
+      partial_year ~ "P",
+      Status == "Suppressed" ~ "S",
+      Status == "Unavailable" ~ "NA",
+      Status == "Reported" ~ sprintf("%.1f", as.numeric(Value)),
+      TRUE ~ "NA"
+    )
+  ) |>
+  arrange(Region, Measure, Year)
+
+table1 <- annual_summary |>
+  select(Region, Measure, Year, Cell) |>
+  pivot_wider(names_from = Year, values_from = Cell) |>
+  mutate(Measure = as.character(Measure)) |>
+  arrange(Region, factor(Measure, levels = c("Overall", "Female", "Male"))) |>
+  select(Region, Measure, as.character(2016:2024))
+
+```
+
+## Compact regional summary
+
+```{r}
+#| label: tbl-regional-summary
+#| tbl-cap: "Annual published crude rates per 100,000 people for Overall, Female, and Male series in 2016–2024. S = suppressed, NA = unavailable, P = partial-year Nunavut 2023. Source gaps are not estimated."
+kable(
+  table1,
+  col.names = c("Jurisdiction", "Measure", as.character(2016:2024))
+)
+```
+
+@tbl-regional-summary directly answers the first research question by presenting one reported crude rate per jurisdiction, sex measure, and year for the common 2016–2024 window.
+It is important because it allows readers to compare jurisdictions and track change over time without averaging different years or hiding source gaps.
+The Overall, Female, and Male measures are separate sub-rows within each jurisdiction, while the male-to-female ratio remains in @fig-sex-ratios so the main table stays readable.
+Each numeric cell is the PHAC-published crude rate per 100,000 people. S identifies suppression, NA identifies unavailable values, and P identifies the partial-year Nunavut 2023 record.
+Canada is PHAC's national reference series, not an average of provincial and territorial rates.
+The table uses 2016–2024 consistently across jurisdictions. It omits 2025 because the technical notes indicate reporting changes in selected series [@phac-technical-notes], but 2025 remains visible as a cautionary endpoint and in the annual figures.
+
+```{r}
+#| label: analysis-endpoint-comparison
+endpoints <- panel |>
+  filter(Year %in% c(2016, 2024, 2025)) |>
+  select(Region, Year, overall_raw) |>
+  pivot_wider(
+    names_from = Year,
+    values_from = overall_raw,
+    names_prefix = "Rate_"
+  )
+```
+
+## Results: annual comparisons
+
+### Endpoint comparison
+
+```{r}
+#| label: tbl-endpoint-comparison
+#| tbl-cap: "Published overall crude rates per 100,000; 2025 reporting changes are flagged in the text."
+kable(
+  endpoints
+)
+```
+
+@tbl-endpoint-comparison provides a compact check of whether each jurisdiction’s published overall rate differs at three recent calendar points.
+It is important because readers can scan selected endpoints before examining the annual trajectories, and because the table keeps suppressed or unavailable values visible instead of converting them to zero.
+The endpoints do not establish a trend by themselves, so they lead into @fig-overall-rates, which shows the intervening years and reveals whether a 2016-to-2024 difference reflects a consistent pattern or short-term fluctuation.
+Suppressed and unavailable labels remain as published; they are not changed to zero.
+We flag the 2025 values for British Columbia, Quebec, and Canada because reporting changed.
+
+PHAC reported a Canada crude rate of 7.8 deaths per 100,000 people in 2016 and 16.2 in 2024 [@phac-harms-2026].
+The observed absolute increase was `r sprintf("%.1f", 16.2 - 7.8)` deaths per 100,000, or `r sprintf("%.1f", (16.2 / 7.8 - 1) * 100)` percent.
+This is a descriptive endpoint comparison: the two values do not show whether the rate increased every year or explain why it changed.
+The 2025 Canada value is also shown with a reporting-change caution.
+@tbl-regional-summary summarizes male-to-female ratios only when both rates are available and the female rate is above zero.
+A missing ratio does not mean the rates were equal.
+
+```{r}
+#| label: analysis-plot-data
+plot_panel <- panel |>
+  mutate(
+    plot_rate = if_else(partial_year, NA_real_, overall_rate),
+    line_rate = if_else(definition_change, NA_real_, plot_rate),
+    plot_ratio = if_else(partial_year, NA_real_, ratio_rate),
+    line_ratio = if_else(definition_change, NA_real_, plot_ratio)
+  )
+
+jurisdictions <- plot_panel |>
+  filter(Region != "Canada")
+
+canada_reference <- plot_panel |>
+  filter(Region == "Canada") |>
+  select(-Region)
+
+no_ratio <- jurisdictions |>
+  group_by(Region) |>
+  summarise(
+    no_values = all(is.na(plot_ratio)),
+    .groups = "drop"
+  ) |>
+  filter(no_values)
+```
+
+### Annual reported crude death rates
+
+```{r}
+#| label: fig-overall-rates
+#| fig-width: 10
+#| fig-height: 11
+#| fig-cap: "PHAC's annual published crude rates of apparent opioid toxicity deaths per 100,000 people. Blue: province or territory; grey: Canada reference. Gaps indicate suppressed, unavailable, or excluded partial-year data. Triangles mark 2025 reporting cautions."
+ggplot(jurisdictions, aes(x = Year)) +
+  geom_line(
+    data = canada_reference,
+    aes(y = line_rate, colour = "Canada reference"),
+    linewidth = 0.5,
+    na.rm = TRUE
+  ) +
+  geom_point(
+    data = canada_reference,
+    aes(y = plot_rate, shape = definition_change, colour = "Canada reference"),
+    size = 1.8,
+    na.rm = TRUE
+  ) +
+  geom_line(
+    aes(y = line_rate, colour = "Province or territory"),
+    linewidth = 0.6,
+    na.rm = TRUE
+  ) +
+  geom_point(
+    aes(y = plot_rate, shape = definition_change, colour = "Province or territory"),
+    size = 2.4,
+    na.rm = TRUE
+  ) +
+  facet_wrap(~Region, ncol = 3) +
+  scale_colour_manual(
+    name = NULL,
+    values = c(
+      "Canada reference" = "grey65",
+      "Province or territory" = "#0072B2"
+    ),
+    guide = guide_legend(order = 1)
+  ) +
+  scale_shape_manual(
+    name = NULL,
+    values = c("FALSE" = 16, "TRUE" = 17),
+    labels = c("Other years", "2025 reporting caution"),
+    guide = guide_legend(order = 2, override.aes = list(size = 4))
+  ) +
+  scale_x_continuous(breaks = c(2016, 2019, 2022, 2025)) +
+  scale_y_continuous(
+    limits = c(0, NA),
+    expand = expansion(mult = c(0, 0.07))
+  ) +
+  labs(
+    title = "Annual reported crude opioid toxicity death rates",
+    x = "Year",
+    y = "Reported crude deaths per 100,000",
+    shape = NULL
+  ) +
+  theme_minimal(base_size = 10) +
+  theme(
+    legend.position = "bottom",
+    legend.text = element_text(face = "bold", size = 10),
+    plot.title = element_text(face = "bold", size = 16, hjust = 0.5),
+    axis.title = element_text(face = "bold", size = 12),
+    axis.text = element_text(size = 10),
+    strip.text = element_text(face = "bold", size = 9)
+  )
+```
+
+@fig-overall-rates addresses the first research question by showing the annual trajectory for each province or territory, including the years that the 2016-to-2024 endpoint comparison cannot distinguish.
+It is important because the small multiples use one shared zero-based y-axis, making visual comparisons across jurisdictions possible, and the grey Canada reference line places each local series in context.
+Gaps indicate that a value was suppressed, unavailable, or excluded; Nunavut 2023 is omitted because it covers only part of the year.
+The title identifies the outcome, the x-axis shows calendar year, and the y-axis gives the units of reported crude deaths per 100,000 people.
+Triangles mark 2025 values with reporting cautions for British Columbia, Quebec, and Canada, and their disconnected points prevent a false claim that those values are directly comparable to earlier points.
+This figure leads toward the report’s conclusion by showing where burden increased, declined, fluctuated, or remained poorly observable—but not why those patterns occurred.
+
+### Male-to-female rate ratios
+
+```{r}
+#| label: fig-sex-ratios
+#| fig-width: 10
+#| fig-height: 11
+#| fig-cap: "Male-to-female ratios calculated from PHAC's rounded crude rates. The dashed line marks equal reported rates. Gaps and missing ratios do not mean the rates were equal. PHAC's reported sex categories are not measures of gender identity."
+ggplot(jurisdictions, aes(x = Year)) +
+  geom_hline(
+    aes(yintercept = 1, linetype = "Male = female"),
+    colour = "grey55"
+  ) +
+  geom_line(
+    aes(y = line_ratio),
+    colour = "#0072B2",
+    linewidth = 0.6,
+    na.rm = TRUE
+  ) +
+  geom_point(
+    aes(y = plot_ratio, shape = definition_change),
+    colour = "#0072B2",
+    size = 2.4,
+    na.rm = TRUE
+  ) +
+  geom_text(
+    data = no_ratio,
+    aes(x = 2020.5, y = 0.5),
+    label = "No defined ratio",
+    inherit.aes = FALSE,
+    size = 3
+  ) +
+  facet_wrap(~Region, ncol = 3) +
+  scale_shape_manual(
+    name = NULL,
+    values = c("FALSE" = 16, "TRUE" = 17),
+    labels = c("Other years", "2025 reporting caution"),
+    guide = guide_legend(order = 1, override.aes = list(size = 4))
+  ) +
+  scale_linetype_manual(
+    name = NULL,
+    values = c("Male = female" = "dashed"),
+    guide = guide_legend(order = 2)
+  ) +
+  scale_x_continuous(breaks = c(2016, 2019, 2022, 2025)) +
+  scale_y_continuous(
+    limits = c(0, NA),
+    expand = expansion(mult = c(0, 0.07))
+  ) +
+  labs(
+    title = "Male-to-female ratio of reported crude opioid toxicity death rates",
+    x = "Year",
+    y = "Male-to-female rate ratio",
+    shape = NULL
+  ) +
+  theme_minimal(base_size = 10) +
+  theme(
+    legend.position = "bottom",
+    legend.text = element_text(face = "bold", size = 10),
+    plot.title = element_text(face = "bold", size = 16, hjust = 0.5),
+    axis.title = element_text(face = "bold", size = 12),
+    axis.text = element_text(size = 10),
+    strip.text = element_text(face = "bold", size = 9)
+  )
+```
+
+@fig-sex-ratios addresses the second research question by showing whether and how the reported male-to-female gap varies across jurisdictions over time.
+It is important because the dashed reference line at 1 separates a higher reported male rate (above 1) from a higher reported female rate (below 1), while each panel retains a separate view of local change.
+The title identifies the comparison, the x-axis shows year, and the y-axis reports the dimensionless male-to-female crude-rate ratio; the shape legend distinguishes 2025 reporting cautions from other years.
+We do not calculate a ratio if either sex-specific rate is suppressed or unavailable, or if the female rate is zero, so the blank or "No defined ratio" panels show data limitations rather than equality.
+No ratio is available for Prince Edward Island or Nunavut in this release.
+The 2025 points are marked and not connected, preserving the reporting caveat when drawing any sex-gap comparison.
+This figure helps answer the question with evidence about where a reported sex difference appears, while the blank panels prevent overinterpretation where PHAC did not publish usable values.
+
+### Interpretation, limitations, and stewardship
+
+This is a descriptive surveillance analysis, not a predictive or causal study.
+The report uses observed published rates, and it does not test whether differences are statistically significant or estimate uncertainty beyond the observed data.
+PHAC's crude rates are not adjusted for age, and apparent jurisdiction differences may reflect differences in age structure as well as population size.
+Patterns may also be affected by reporting coverage, investigations that are still underway, and changes in how deaths are counted.
+
+PHAC's reported male and female categories are not the same as gender identity.
+We leave suppressed values missing; we do not estimate hidden counts or identify individuals.
+These results can help identify questions for further study, but they do not explain causes or show which policy response would work.
+
+Source: [@phac-harms-2026].
+
+Coverage and reporting cautions: [@phac-technical-notes].
+
+## What the current evidence means for the audience
+
+The evidence supports three main findings:
+
+1. At the national level, the published crude rate was higher in 2024 than in 2016 (16.2 versus 7.8 deaths per 100,000); this is an observed endpoint difference, not evidence of a uniform annual increase or a cause.
+2. The jurisdiction panels show substantial observed variation and gaps, but crude rates should not be used to rank jurisdictions or services because population age structure and reporting practices differ.
+3. The male-to-female ratio is available only for jurisdictions and years with usable sex-specific published rates; missing values limit evidence and should not be interpreted as equality or gender differences.
+
+For provincial or regional review, the clearest next step is to pair these aggregate surveillance patterns with local age-standardized information, reporting practices, and the context of investigation delays before considering an action.
+
+## Limitations and next step
+
+The rates are crude and are not adjusted for age.
+Comparisons may also reflect population size, differences in how deaths are classified, investigation delays, or reporting coverage.
+Recent values may change as investigations are completed.
+We keep suppressed or unavailable values missing.
+Ratios use rounded source rates and are shown only when both rates are available and the female rate is above zero.
+PHAC's reported male and female categories are not measures of gender identity.
+
+## Reproducibility and AI audit
+
+To recreate the report, run `quarto render milestones/m5-presentation/submission/report.qmd` from the repository root.
+The source reads the fixed CSV at `data/SubstanceHarmsData.csv` and generates the tables and figures directly.
+Earlier methods and final checks are documented in the repository milestone submissions; [the final AI-use note](ai-use-note.md) describes AI assistance and how the report was checked.
+
+## Source
+
+[@phac-harms-2026; @phac-technical-notes]

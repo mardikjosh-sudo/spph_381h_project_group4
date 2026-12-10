@@ -1,0 +1,164 @@
+---
+title: "Opioid Toxicity Death-Rate Surveillance"
+subtitle: "Static knowledge-translation preview for provincial and regional public-health readers"
+bibliography: ../references.bib
+execute:
+  echo: false
+  message: false
+  warning: false
+format:
+  html:
+    embed-resources: true
+---
+
+## Purpose
+
+This preview summarizes published PHAC crude opioid toxicity death rates across Canada from 2016–2025. It supports descriptive surveillance review, not causal conclusions or jurisdiction rankings.
+
+```{r}
+library(readr)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+
+roots <- c(".", "..")
+repo_root <- roots[file.exists(file.path(roots, "data/SubstanceHarmsData.csv"))][1]
+
+if (is.na(repo_root)) stop("Cannot find data/SubstanceHarmsData.csv.")
+
+source_df <- read_csv(
+  file.path(repo_root, "data/SubstanceHarmsData.csv"),
+  col_types = cols(.default = col_character()),
+  na = character()
+)
+
+panel <- source_df |>
+  filter(
+    Substance == "Opioids",
+    Source == "Deaths",
+    Specific_Measure == "Overall numbers",
+    Time_Period == "By year",
+    Year_Quarter %in% as.character(2016:2025),
+    Unit == "Crude rate",
+    Aggregator == "",
+    Disaggregator == ""
+  ) |>
+  transmute(
+    Region,
+    Year = as.integer(Year_Quarter),
+    raw = trimws(Value),
+    rate = if_else(grepl("^[0-9]+([.][0-9]+)?$", raw),
+                   as.numeric(raw), NA_real_)
+  ) |>
+  mutate(
+    reporting_change =
+      Region %in% c("Canada", "British Columbia", "Quebec") & Year == 2025
+  )
+
+canada <- panel |> filter(Region == "Canada")
+jurisdictions <- panel |> filter(Region != "Canada")
+
+national_2016 <- canada |> filter(Year == 2016) |> pull(rate)
+national_2024 <- canada |> filter(Year == 2024) |> pull(rate)
+```
+
+## Canada annual trend
+
+```{r}
+#| label: fig-dashboard-canada
+#| fig-cap: "Reported Canada crude opioid toxicity death rate. The triangle marks the 2025 value with a reporting change; it is not shown as directly comparable to earlier years."
+
+ggplot(canada, aes(x = Year)) +
+  geom_line(
+    aes(y = if_else(reporting_change, NA_real_, rate),
+        linetype = "Canada annual rate"),
+    colour = "#0072B2",
+    linewidth = 1
+  ) +
+  geom_point(
+    aes(y = rate, shape = reporting_change),
+    colour = "#0072B2",
+    size = 3
+  ) +
+  scale_shape_manual(
+    name = NULL,
+    values = c("FALSE" = 16, "TRUE" = 17),
+    labels = c("Other years", "2025 reporting caution")
+  ) +
+  scale_linetype_manual(name = NULL, values = c("Canada annual rate" = "solid")) +
+  scale_x_continuous(breaks = c(2016, 2018, 2020, 2022, 2024, 2025)) +
+  scale_y_continuous(limits = c(0, NA), expand = expansion(mult = c(0, 0.08))) +
+  labs(
+    title = "Canada crude opioid toxicity death rate",
+    x = "Year",
+    y = "Reported crude deaths per 100,000"
+  ) +
+  theme_minimal(base_size = 13) +
+  theme(
+    legend.position = "bottom",
+    legend.text = element_text(face = "bold", size = 11),
+    plot.title = element_text(face = "bold", size = 18, hjust = 0.5),
+    axis.title = element_text(face = "bold", size = 13),
+    axis.text = element_text(size = 11)
+  )
+```
+
+**National endpoint:** `r national_2016` deaths per 100,000 in 2016; `r national_2024` in 2024.
+
+The observed absolute endpoint difference is `r sprintf("%.1f", national_2024 - national_2016)` deaths per 100,000. The difference is descriptive and does not explain why the rate changed.
+
+## Regional trajectory
+
+```{r}
+#| label: fig-dashboard-regions
+#| fig-width: 9
+#| fig-height: 9
+#| fig-cap: "Published annual crude rates for provinces and territories with the grey Canada reference line. Gaps indicate suppressed, unavailable, or excluded partial-year data."
+
+ggplot(jurisdictions, aes(x = Year)) +
+  geom_line(
+    data = canada,
+    aes(y = if_else(reporting_change, NA_real_, rate), colour = "Canada reference"),
+    linewidth = 0.5,
+    na.rm = TRUE
+  ) +
+  geom_line(
+    aes(y = if_else(Region == "Nunavut" & Year == 2023,
+                    NA_real_, rate), colour = "Province or territory"),
+    linewidth = 0.6,
+    na.rm = TRUE
+  ) +
+  facet_wrap(~Region, ncol = 3) +
+  scale_colour_manual(
+    name = NULL,
+    values = c("Canada reference" = "grey65",
+               "Province or territory" = "#0072B2")
+  ) +
+  scale_x_continuous(breaks = c(2016, 2019, 2022, 2025)) +
+  scale_y_continuous(limits = c(0, NA), expand = expansion(mult = c(0, 0.08))) +
+  labs(
+    title = "Regional crude opioid toxicity death-rate trajectories",
+    x = "Year",
+    y = "Reported crude deaths per 100,000"
+  ) +
+  theme_minimal(base_size = 11) +
+  theme(
+    legend.position = "bottom",
+    legend.text = element_text(face = "bold", size = 10),
+    plot.title = element_text(face = "bold", size = 18, hjust = 0.5),
+    axis.title = element_text(face = "bold", size = 12),
+    axis.text = element_text(size = 10),
+    strip.text = element_text(face = "bold", size = 10)
+  )
+```
+
+## Interpretation for review
+
+- The national crude rate was higher at the 2024 endpoint than at the 2016 endpoint.
+- Regional trajectories vary, and some values are suppressed or unavailable.
+- Crude rates are not age-adjusted and should not be used to rank jurisdictions or services.
+- 2025 British Columbia, Quebec, and Canada values require reporting-change caution.
+
+## Stewardship and source
+
+This static preview uses aggregate published values, not individual records [@phac-harms-2026]. PHAC technical notes describe reporting coverage and cautions [@phac-technical-notes].
