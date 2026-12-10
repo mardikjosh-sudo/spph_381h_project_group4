@@ -235,7 +235,7 @@ kable(
 
 @tbl-missingness-summary identifies how complete each measure is across the 140 selected jurisdiction-years.
 The table therefore prevents the later summaries and graphics from being read as complete estimates: it shows where the answer can be supported from reported data and where evidence is absent.
-The availability summary covers all 140 selected jurisdiction-years, including 2025 and years later excluded from @tbl-regional-summary.
+The availability summary covers all 140 selected jurisdiction-years, including 2025. The regional table (@tbl-regional-summary) covers 2016–2024 and marks Nunavut’s partial-year 2023 data with `P`.
 
 ```{r}
 #| label: analysis-regional-summary

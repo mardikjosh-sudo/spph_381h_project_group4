@@ -30,7 +30,7 @@ We selected 420 annual crude-rate records, forming 140 jurisdiction-years across
 
 For each jurisdiction-year, we considered overall, male, and female crude rates when reported. Suppressed or unavailable values remain missing. We did not turn them into zeroes or estimate hidden values. Published zeroes remain zero.
 
-The report also omits 2026 partial-year records and other non-crude-rate measures. Nunavut 2023 is excluded from the common 2016–2024 table because it is partial-year data.
+The report also omits 2026 partial-year records and other non-crude-rate measures. The table marks Nunavut’s 2023 data as partial-year, and we exclude it from full-year comparisons.
 
 The 2025 values remain visible in the annual figures and endpoint comparison, but they are cautioned as reporting changes. These data are aggregate and published, not individual records. We do not identify people or rank communities or jurisdictions.
 
