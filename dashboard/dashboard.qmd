@@ -113,7 +113,7 @@ The observed absolute endpoint difference is `r sprintf("%.1f", national_2024 - 
 #| label: fig-dashboard-regions
 #| fig-width: 9
 #| fig-height: 9
-#| fig-cap: "Published annual crude rates for provinces and territories with the grey Canada reference line. Gaps indicate suppressed, unavailable, or excluded partial-year data."
+#| fig-cap: "Published annual crude rates for provinces and territories with the grey Canada reference line. Gaps indicate suppressed, unavailable, or excluded partial-year data. Triangles mark 2025 reporting changes in British Columbia and Quebec."
 
 ggplot(jurisdictions, aes(x = Year)) +
   geom_line(
@@ -123,9 +123,17 @@ ggplot(jurisdictions, aes(x = Year)) +
     na.rm = TRUE
   ) +
   geom_line(
-    aes(y = if_else(Region == "Nunavut" & Year == 2023,
+    aes(y = if_else(reporting_change | (Region == "Nunavut" & Year == 2023),
                     NA_real_, rate), colour = "Province or territory"),
     linewidth = 0.6,
+    na.rm = TRUE
+  ) +
+  geom_point(
+    data = filter(jurisdictions, reporting_change),
+    aes(y = rate, colour = "Province or territory"),
+    shape = 17,
+    size = 2,
+    show.legend = FALSE,
     na.rm = TRUE
   ) +
   facet_wrap(~Region, ncol = 3) +

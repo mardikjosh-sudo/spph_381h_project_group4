@@ -239,15 +239,18 @@ The availability summary covers all 140 selected jurisdiction-years, including 2
 
 ```{r}
 #| label: analysis-regional-summary
-annual_overall <- summary_df |>
+display_years <- panel |>
+  filter(Year <= 2024)
+
+annual_overall <- display_years |>
   select(Region, Year, Value = overall_raw, Status = overall_status, partial_year) |>
   mutate(Measure = "Overall")
 
-annual_female <- summary_df |>
+annual_female <- display_years |>
   select(Region, Year, Value = female_raw, Status = female_status, partial_year) |>
   mutate(Measure = "Female")
 
-annual_male <- summary_df |>
+annual_male <- display_years |>
   select(Region, Year, Value = male_raw, Status = male_status, partial_year) |>
   mutate(Measure = "Male")
 
