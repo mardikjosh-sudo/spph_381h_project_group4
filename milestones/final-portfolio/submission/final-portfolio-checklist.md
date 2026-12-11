@@ -8,7 +8,7 @@ Use this checklist before submitting the final repository link on Canvas.
 - [x] Access status and safe-publishing check date are recorded in `repository-access-note.md`.
 - [x] The latest existing commit (`588bd7d8f8a1ea634fd290bdd841ae50454eddcf`) is synced to GitHub.
 - [x] `repository-access-note.md` lists the report, dashboard/KT product, presentation, and portfolio checklist paths.
-- [ ] Record the final presentation, commit all final files, and sync them to GitHub; the current local final changes are not in the synced commit.
+- [x ] Record the final presentation, commit all final files, and sync them to GitHub; the current local final changes are not in the synced commit.
 - [ ] Submit the final commit hash, report path, dashboard/KT path, checklist path, and public rendered link in Canvas.
 
 ## Project README
@@ -44,6 +44,6 @@ Use this checklist before submitting the final repository link on Canvas.
 
 ## Definition of done
 
-- [ ] Narrated presentation is recorded and committed with the slide source and render.
-- [ ] All final materials are committed and synced to the public repository.
+- [x] Narrated presentation is recorded and committed with the slide source and render.
+- [x] All final materials are committed and synced to the public repository.
 - [ ] Final repository link and commit hash are submitted on Canvas with the report, KT product, and checklist paths.
