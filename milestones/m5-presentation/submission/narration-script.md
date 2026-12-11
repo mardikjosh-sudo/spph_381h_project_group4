@@ -1,4 +1,4 @@
-# Full Narration Script
+# Full Narration Script 
 
 **Deck sequence:** opening title slide, then six content slides
 
@@ -6,15 +6,25 @@
 
 ## Opening title slide
 
-Hi everyone. We’re Sky, Tyler, Josh, and Nicolas. Today we’re looking at reported deaths from apparent opioid toxicity in Canada from 2016 to 2025.
+Good morning. We’re Sky, Tyler, Josh, and Nicolas.
 
-One number stood out when we looked at the national trend. By 2024, the reported death rate was more than twice what it was in 2016. We’ll walk through that trend and then look at what the provincial and territorial data add.
+This presentation examines reported deaths from apparent opioid toxicity across Canada from 2016 to 2025. It is designed as a local surveillance briefing for provincial and regional public-health decision makers.
+
+We use a fixed snapshot from the Public Health Agency of Canada to compare published national and regional patterns. The presentation has two related questions: how crude death rates changed over time, and how the male-to-female crude-rate ratio varied where usable sex-specific data were available.
+
+This is a descriptive briefing, not a ranking of jurisdictions or an evaluation of policies and services. Our goal is to identify patterns that may support further local review. We will distinguish what the published evidence shows from what it cannot establish.
 
 ## Slide 1: Audience, purpose, and question
 
-We put this together for provincial and regional public health teams. We wanted to see how reported rates changed over time and which patterns a local team might want to look into. We also looked at how the male and female rates compared in years where both were available.
+The intended audience is provincial and regional public-health teams. We use the term “crude rate” to mean the number of reported apparent opioid toxicity deaths per 100,000 people.
 
-You’ll hear us say “crude rate” throughout the presentation. That’s the number of reported deaths per 100,000 people. That gives us a common scale across places. Differences in the age of each population can affect how those crude rates compare.
+For our primary question, we examine annual crude overall-death rates across Canada and its provinces and territories from 2016 to 2025. These crude rates are not adjusted for population age structure and should not be used to compare jurisdictions or services without that context.
+
+Our secondary question asks whether and how the male-to-female rate ratio differed across jurisdictions and years. A ratio above one indicates a higher reported male crude rate, while a ratio below one indicates a higher reported female crude rate.
+
+We calculate this ratio only when both sex-specific rates are available and the female rate is above zero. Missing, suppressed, or unavailable values remain missing; they are not estimates or evidence that the rates were equal.
+
+Together, these questions place national trends in context and identify regional patterns or evidence gaps that may merit local follow-up.
 
 ## Slide 2: Data source, sample, and stewardship
 
