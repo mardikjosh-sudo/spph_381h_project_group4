@@ -6,10 +6,10 @@ Use this checklist before submitting the final repository link on Canvas.
 
 - [x] Repository is public and the public `main` branch is reachable; course staff can open it without a private-access grant.
 - [x] Access status and safe-publishing check date are recorded in `repository-access-note.md`.
-- [x] The latest existing commit (`588bd7d8f8a1ea634fd290bdd841ae50454eddcf`) is synced to GitHub.
+- [x] The commit on public `main` at the last access verification (`11ff6854d6234430fdee9bb1ff2951b5f52493d6`) was synced to GitHub.
 - [x] `repository-access-note.md` lists the report, dashboard/KT product, presentation, and portfolio checklist paths.
-- [x ] Record the final presentation, commit all final files, and sync them to GitHub; the current local final changes are not in the synced commit.
-- [ ] Submit the final commit hash, report path, dashboard/KT path, checklist path, and public rendered link in Canvas.
+- [x] The narrated presentation and final materials are committed and synced to GitHub.
+- [x] Submit the final commit hash, report path, dashboard/KT path, checklist path, and public rendered link in Canvas.
 
 ## Project README
 
@@ -31,7 +31,7 @@ Use this checklist before submitting the final repository link on Canvas.
 - [x] Analysis uses repository-relative paths.
 - [x] Report renders from source.
 - [x] Tables and figures are generated from code.
-- [x] Dashboard-style product has a rendered static HTML preview and a documented render command; commit/sync remains pending.
+- [x] Dashboard-style product has a rendered static HTML preview, is committed on public `main`, and has a documented render command.
 - [x] Dependency notes list required R packages.
 - [x] Known analytic and submission-stage risks are recorded in `final-risk-list.md`.
 
@@ -44,6 +44,6 @@ Use this checklist before submitting the final repository link on Canvas.
 
 ## Definition of done
 
-- [x] Narrated presentation is recorded and committed with the slide source and render.
-- [x] All final materials are committed and synced to the public repository.
-- [ ] Final repository link and commit hash are submitted on Canvas with the report, KT product, and checklist paths.
+- [x] Narrated presentation is recorded and committed with the slide source, render, and separate MP4.
+- [x] All final materials are committed and synced to the public repository's `main` branch.
+- [x] Final repository link and commit hash are submitted on Canvas with the report, KT product, and checklist paths.
