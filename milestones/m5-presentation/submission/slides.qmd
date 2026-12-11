@@ -3,6 +3,7 @@ title: "Trends in Public Health Agency of Canada Apparent Opioid Toxicity Death 
 subtitle: "Audience: provincial and regional public-health decision makers | Purpose: local surveillance briefing"
 author: "Sky, Tyler, Josh, and Nicolas"
 bibliography: ../../../references.bib
+suppress-bibliography: true
 execute:
   echo: false
   message: false
@@ -339,27 +340,19 @@ Explain that male and female here describe published source categories, not a co
 
 ## Practical meaning and limitation
 
-**Three findings**
+- **Canada:** The reported rate rose from **7.8 to 16.2 deaths per 100,000** between 2016 and 2024.
+- **Regions:** Trends varied. B.C. and Ontario both reported declines from 2023 to 2024, with a larger drop in B.C.
+- **Male-to-female rates:** Where ratios were available, the reported male rate was usually higher. The gap varied by place and year.
 
-1. Canada’s reported crude rate was higher in 2024 than in 2016.
-2. Jurisdiction trajectories and data availability vary.
-3. Male-to-female ratios are reportable only for some jurisdictions and years.
+**Caution:** Differences in population age, data gaps, and reporting changes limit comparisons.
 
-**What the evidence cannot do**
+**Next step:** Check local age-adjusted rates, reporting practices, and investigation delays before acting.
 
-- It cannot explain cause or evaluate policy effectiveness.
-- It cannot rank jurisdictions using crude, non-age-adjusted rates.
-- It cannot treat suppression or missing ratios as zero or equality.
-- It cannot establish statistical certainty.
-
-**Next step:** Pair PHAC surveillance with local age-standardized, investigation-complete, and reporting-context indicators before action.
-
-**Source and stewardship:** PHAC public aggregate surveillance data [@phac-harms-2026; @phac-technical-notes].
-
-### Sources for the data and methods
-
-The first reference is the PHAC surveillance dataset; the second explains its definitions, coverage, and reporting cautions.
+::: {#slide-7-sources}
+- [PHAC surveillance data](https://health-infobase.canada.ca/substance-related-harms/opioids-stimulants/){#ref-phac-harms-2026}
+- [PHAC technical notes](https://health-infobase.canada.ca/substance-related-harms/opioids-stimulants/technical-notes.html){#ref-phac-technical-notes}
+:::
 
 ::: {.notes}
-Close with the three findings and the boundary. The practical next step is a local evidence review, not a final policy decision. Keep all caveats visible when the slides are reused.
+Close with the increase in Canada’s reported rate, the variation across regions, and the local checks a public health team could make.
 :::
