@@ -9,4 +9,4 @@
 - **Dashboard/KT product:** `dashboard/dashboard.qmd` and `dashboard/dashboard.html`
 - **Presentation:** `milestones/m5-presentation/submission/slides.qmd` and `milestones/m5-presentation/submission/slides.html`
 - **Final Portfolio checklist:** `milestones/final-portfolio/submission/final-portfolio-checklist.md`
-- **Narrated presentation recording:** `milestones/m5-presentation/submission/screen-recording-2026-12-10-at-84730-pm_wDLcNVZB.mp4`. [Committed MP4](../../m5-presentation/submission/screen-recording-2026-12-10-at-84730-pm_wDLcNVZB.mp4) · [YouTube recording](https://www.youtube.com/watch?v=18yC1raDD-Y)
+- **Narrated presentation recording:** `milestones/m5-presentation/submission/group4-slide-narration.mp4`. [Committed MP4](../../m5-presentation/submission/group4-slide-narration.mp4) · [YouTube recording](https://www.youtube.com/watch?v=bK8CsTPguco)
