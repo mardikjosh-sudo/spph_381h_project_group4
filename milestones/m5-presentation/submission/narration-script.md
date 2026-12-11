@@ -46,10 +46,12 @@ Prince Edward Island and Nunavut are examples of places where we couldn’t calc
 
 ## Slide 6: Practical meaning and limitations
 
+To wrap up, Canada’s reported rate more than doubled between 2016 and 2024. From 2023 to 2024, rates fell in both B.C. and Ontario, with a bigger drop in B.C. And where we could calculate a ratio, the reported male rate was usually higher, though the gap varied by place and year.
+
 So what can a local public health team do with these charts? If a rate jumps or drops, a team can pick out that year and check it against their own records. We’d start by seeing whether the same pattern appears in the age-adjusted rates and whether the counts change as more investigations are completed. We’d also check whether reporting practices changed around the same time.
 
 The charts give us a starting point by showing when and where the reported rates changed. Understanding why those changes happened would take more evidence.
 
 ## Closing
 
-Canada’s reported rate more than doubled between 2016 and 2024. What the regional charts add is a way to see where that national story lines up with what happened locally and where it differs. Thanks for listening.
+Thanks for listening.
