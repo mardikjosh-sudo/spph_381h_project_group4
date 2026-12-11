@@ -13,5 +13,5 @@
 - [x] The deck gives a clear practical next step and anticipates likely questions about cause, age adjustment, missing data, and 2025 comparability.
 - [x] AI-use note and manual verification are recorded in the submission folder.
 - [x] TA feedback and professor meeting comments are summarized with their sources and the changes made.
-- [x] Narrated recording completed; YouTube: https://www.youtube.com/watch?v=18yC1raDD-Y; MP4: `milestones/m5-presentation/submission/screen-recording-2026-12-10-at-84730-pm_wDLcNVZB.mp4`.
+- [x] Narrated recording completed; YouTube: https://www.youtube.com/watch?v=18yC1raDD-Y; MP4: `milestones/m5-presentation/submission/group4-narrated-presentation.mp4`.
 - [x] Narration is not embedded in `slides.html`; the recording will be submitted as a separate file.
