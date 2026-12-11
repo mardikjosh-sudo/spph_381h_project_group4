@@ -16,6 +16,6 @@ The cumulative [Final Portfolio AI-use audit](../../final-portfolio/submission/a
 
 The group checked the source, snapshot date, 140 jurisdiction-years, 2016 and 2024 Canada rates, 8.4 absolute endpoint difference, 107.7 percent relative change, missing/suppressed values, 2025 cautions, citations, report figures and tables, and slide claims against the fixed PHAC CSV and technical notes. Feedback summaries were checked against the TA comments and professor meeting comments supplied to the group.
 
-The group checked that the slide title matches the report, all four names appear on the title slide, and the rendered deck contains a title plus six content slides. The report, dashboard, and slides were rendered successfully. The narration script is about 935 words, but the recording and live pacing check remain outstanding.
+The group checked that the slide title matches the report, all four names appear on the title slide, and the rendered deck contains a title plus six content slides. The report, dashboard, and slides were rendered successfully. Recording was tested and works.
 
 No row-level or identifiable data was uploaded to AI tools. The group, not AI, approved every submitted number, citation, code chunk, interpretation, and sharing decision.
