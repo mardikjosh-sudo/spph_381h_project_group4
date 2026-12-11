@@ -10,4 +10,3 @@ No known source-code or repository-organization blocker remains after the final 
 - The analysis is descriptive, not predictive or causal, and no statistical uncertainty or significance testing is presented.
 - Recent values may change as investigations are completed.
 - The source snapshot is fixed; rerendering after the data file changes requires verification of the figures and numeric findings.
-- The presentation narration recording remains to be committed before final submission.
