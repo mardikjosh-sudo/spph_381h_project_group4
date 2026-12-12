@@ -6,7 +6,7 @@ Use this checklist before submitting the final repository link on Canvas.
 
 - [x] Repository is public and the public `main` branch is reachable; course staff can open it without a private-access grant.
 - [x] Access status and safe-publishing check date are recorded in `repository-access-note.md`.
-- [x] The commit on public `main` at the last access verification (`11ff6854d6234430fdee9bb1ff2951b5f52493d6`) was synced to GitHub.
+- [x] The commit on public `main` at the last access verification (`212a85e1fb4287aed18613fbeabc8099b5ad9f6f`) was synced to GitHub.
 - [x] `repository-access-note.md` lists the report, dashboard/KT product, presentation, and portfolio checklist paths.
 - [x] The narrated presentation and final materials are committed and synced to GitHub.
 - [x] Submit the final commit hash, report path, dashboard/KT path, checklist path, and public rendered link in Canvas.
